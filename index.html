@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter Air Technologies — Service Bill</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0ea5e9;
+      --success: #22c55e;
+      --success-hover: #16a34a;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --radius: 12px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-header {
+      text-align: center;
+      padding: 1.25rem 1rem 0.5rem;
+    }
+
+    .app-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+
+    .app-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      padding: 1.25rem;
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+    }
+
+    .form-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .form-panel::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 1.25rem 0 0.75rem;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .field {
+      margin-bottom: 0.85rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .materials-form {
+      margin-top: 0.5rem;
+    }
+
+    .materials-form-header {
+      display: grid;
+      grid-template-columns: 2fr 0.7fr 0.9fr 0.9fr 36px;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+      padding: 0 0.15rem;
+    }
+
+    .material-row {
+      display: grid;
+      grid-template-columns: 2fr 0.7fr 0.9fr 0.9fr 36px;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+      align-items: center;
+    }
+
+    .material-row input {
+      padding: 0.5rem 0.55rem;
+      font-size: 0.85rem;
+    }
+
+    .material-total-display {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 0.5rem 0.35rem;
+      text-align: right;
+    }
+
+    .btn-remove {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: var(--danger);
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .btn-remove:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px dashed var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #0b1220;
+    }
+
+    .actions {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .whatsapp-note {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      color: #86efac;
+      line-height: 1.45;
+    }
+
+    .whatsapp-note strong {
+      color: #bbf7d0;
+    }
+
+    /* Preview panel */
+    .preview-panel {
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Paper bill — all preview text uses spans, never inputs */
+    .paper-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .paper {
+      width: 210mm;
+      min-height: 297mm;
+      max-width: 100%;
+      background: #fff;
+      color: #111;
+      padding: 14mm 16mm;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+
+    .paper-header {
+      text-align: center;
+      border-bottom: 3px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .paper-header .company-name {
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .paper-header .tagline {
+      font-size: 10.5pt;
+      margin-top: 4px;
+    }
+
+    .paper-header .contact {
+      font-size: 10.5pt;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    .paper-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .paper-box {
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 90px;
+    }
+
+    .paper-box h3 {
+      font-size: 12pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px;
+    }
+
+    .paper-box .value {
+      font-size: 11pt;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 1.2em;
+    }
+
+    .paper-box .detail-line {
+      font-size: 10.5pt;
+      margin-bottom: 4px;
+    }
+
+    .paper-box .detail-line b {
+      font-weight: 700;
+    }
+
+    .paper-big-box {
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 100px;
+      margin-bottom: 12px;
+    }
+
+    .paper-big-box h3 {
+      font-size: 12pt;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .paper-row-split {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .measure-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .measure-table td {
+      padding: 5px 4px;
+      font-size: 10.5pt;
+      border-bottom: 1px dotted #999;
+    }
+
+    .measure-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+    }
+
+    .bill-table th,
+    .bill-table td {
+      border: 2px solid #000;
+      padding: 7px 8px;
+      font-size: 10pt;
+      text-align: left;
+    }
+
+    .bill-table th {
+      background: #f5f5f5;
+      font-weight: 700;
+    }
+
+    .bill-table .num {
+      text-align: center;
+    }
+
+    .bill-table .money {
+      text-align: right;
+    }
+
+    .bill-table tfoot td {
+      font-weight: 700;
+      font-size: 11pt;
+    }
+
+    .paper-footer {
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 16px;
+      min-height: 80px;
+    }
+
+    .empty-row td {
+      color: #888;
+      font-style: italic;
+    }
+
+    /* Print */
+    @media print {
+      body {
+        background: white;
+      }
+
+      .app-header,
+      .form-panel,
+      .preview-label,
+      .no-print {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        padding: 0;
+        max-width: none;
+      }
+
+      .preview-panel {
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: white;
+      }
+
+      .paper-wrap {
+        padding: 0;
+      }
+
+      .paper {
+        box-shadow: none;
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 10mm;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        position: static;
+        max-height: none;
+      }
+
+      .paper {
+        width: 100%;
+        min-height: auto;
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .materials-form-header {
+        display: none;
+      }
+
+      .material-row {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        gap: 0.35rem;
+        padding: 0.5rem;
+        background: var(--surface-2);
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+      }
+
+      .material-row input:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .material-total-display {
+        grid-column: 1 / 2;
+        text-align: left;
+      }
+
+      .btn-remove {
+        grid-column: 2 / 3;
+        justify-self: end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header no-print">
+    <h1>WINTER AIR TECHNOLOGIES</h1>
+    <p>AC Service Billing — Live preview &amp; download</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel form-panel no-print">
+      <form id="billForm" autocomplete="off" onsubmit="return false;">
+        <p class="section-title">Customer</p>
+
+        <div class="field">
+          <label for="customerName">Customer Name</label>
+          <input type="text" id="customerName" data-preview="pCustomer" placeholder="Enter customer name">
+        </div>
+
+        <div class="field">
+          <label for="billDate">Date</label>
+          <input type="date" id="billDate" data-preview="pDate">
+        </div>
+
+        <p class="section-title">Service details</p>
+
+        <div class="field">
+          <label for="modelNumber">Model Number</label>
+          <input type="text" id="modelNumber" data-preview="pModel" placeholder="AC model">
+        </div>
+
+        <div class="field">
+          <label for="workCompleted">Report</label>
+          <textarea id="workCompleted" data-preview="pWork" placeholder="Describe work done…"></textarea>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="voltage">Voltage</label>
+            <input type="text" id="voltage" data-preview="pVoltage" placeholder="V">
+          </div>
+          <div class="field">
+            <label for="ampere">Ampere</label>
+            <input type="text" id="ampere" data-preview="pAmpere" placeholder="A">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="suction">Suction Pressure</label>
+            <input type="text" id="suction" data-preview="pSuction">
+          </div>
+          <div class="field">
+            <label for="discharge">Discharge Pressure</label>
+            <input type="text" id="discharge" data-preview="pDischarge">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="technician">Technician Name</label>
+          <input type="text" id="technician" data-preview="pTech" placeholder="Technician name">
+        </div>
+
+        <p class="section-title">Materials</p>
+
+        <div class="materials-form">
+          <div class="materials-form-header">
+            <span>Material</span>
+            <span>Qty</span>
+            <span>Rate</span>
+            <span>Total</span>
+            <span></span>
+          </div>
+          <div id="materialsContainer"></div>
+        </div>
+
+        <button type="button" class="btn btn-outline" id="btnAddMaterial">+ Add Material</button>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnDownloadImage">Download Bill Image</button>
+          <button type="button" class="btn btn-print" id="btnPrint">Print / Save PDF</button>
+
+          <div class="whatsapp-note">
+            <strong>WhatsApp:</strong> Download the bill image above, then attach and send it manually in WhatsApp. No plain-text bill is sent from this page.
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <main class="panel preview-panel">
+      <p class="preview-label no-print">Live paper preview</p>
+
+      <div class="paper-wrap">
+        <article class="paper" id="billPaper" aria-label="Service bill preview">
+
+          <header class="paper-header">
+            <div class="company-name">WINTER AIR TECHNOLOGIES</div>
+            <p class="tagline">Multi Brand A/c Sales &amp; Service Centre</p>
+            <p class="tagline">All Types Air Conditioning Repair &amp; Service</p>
+            <p class="tagline">Tiruchengode - 637209</p>
+            <p class="contact">Contact: 98942 24288, 98949 50212</p>
+          </header>
+
+          <div class="paper-grid-2">
+            <section class="paper-box">
+              <h3>Customer</h3>
+              <p class="value" id="pCustomer">—</p>
+            </section>
+            <section class="paper-box">
+              <h3>Details</h3>
+              <p class="detail-line"><b>Date:</b> <span id="pDate">—</span></p>
+              <p class="detail-line"><b>Model:</b> <span id="pModel">—</span></p>
+            </section>
+          </div>
+
+          <div class="paper-row-split">
+            <section class="paper-big-box">
+              <h3>Work Completed</h3>
+              <p class="value" id="pWork">—</p>
+            </section>
+            <section class="paper-box">
+              <h3>Test Measurement</h3>
+              <table class="measure-table">
+                <tr><td>Voltage</td><td id="pVoltage">—</td></tr>
+                <tr><td>Ampere</td><td id="pAmpere">—</td></tr>
+                <tr><td>Suction Pressure</td><td id="pSuction">—</td></tr>
+                <tr><td>Discharge Pressure</td><td id="pDischarge">—</td></tr>
+              </table>
+            </section>
+          </div>
+
+          <table class="bill-table">
+            <thead>
+              <tr>
+                <th class="num" style="width:8%">S.No</th>
+                <th>Material Name</th>
+                <th class="num" style="width:10%">Qty</th>
+                <th class="money" style="width:14%">Rate (₹)</th>
+                <th class="money" style="width:14%">Total (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="pMaterialsBody">
+              <tr class="empty-row" id="pMaterialsEmpty">
+                <td colspan="5">No materials added</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="money">Grand Total</td>
+                <td class="money" id="pGrandTotal">₹0</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <footer class="paper-footer">
+            <p><b>Technician:</b> <span id="pTech">—</span></p>
+          </footer>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PLACEHOLDER = '—';
+      const materialsContainer = document.getElementById('materialsContainer');
+      const pMaterialsBody = document.getElementById('pMaterialsBody');
+      const pGrandTotal = document.getElementById('pGrandTotal');
+      const billPaper = document.getElementById('billPaper');
+
+      let materialId = 0;
+
+      function formatDate(iso) {
+        if (!iso) return PLACEHOLDER;
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function formatMoney(n) {
+        return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function displayValue(val) {
+        const t = (val || '').trim();
+        return t === '' ? PLACEHOLDER : t;
+      }
+
+      function setPreviewText(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = displayValue(value);
+      }
+
+      function updatePreview() {
+        document.querySelectorAll('[data-preview]').forEach(function (input) {
+          const id = input.getAttribute('data-preview');
+          let val = input.value;
+          if (input.id === 'billDate') val = formatDate(input.value);
+          setPreviewText(id, val);
+        });
+
+        const rows = materialsContainer.querySelectorAll('.material-row');
+        let grand = 0;
+        const frag = document.createDocumentFragment();
+        let hasRows = false;
+
+        rows.forEach(function (row, index) {
+          const name = row.querySelector('.mat-name').value.trim();
+          const qty = parseFloat(row.querySelector('.mat-qty').value) || 0;
+          const rate = parseFloat(row.querySelector('.mat-rate').value) || 0;
+          const lineTotal = qty * rate;
+          grand += lineTotal;
+
+          row.querySelector('.material-total-display').textContent = formatMoney(lineTotal);
+
+          if (name || qty || rate) {
+            hasRows = true;
+            const tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td class="num">' + (index + 1) + '</td>' +
+              '<td>' + escapeHtml(name || '—') + '</td>' +
+              '<td class="num">' + (qty || '—') + '</td>' +
+              '<td class="money">' + (rate ? formatMoney(rate) : '—') + '</td>' +
+              '<td class="money">' + formatMoney(lineTotal) + '</td>';
+            frag.appendChild(tr);
+          }
+        });
+
+        pMaterialsBody.innerHTML = '';
+        if (hasRows) {
+          pMaterialsBody.appendChild(frag);
+        } else {
+          const empty = document.createElement('tr');
+          empty.className = 'empty-row';
+          empty.innerHTML = '<td colspan="5">No materials added</td>';
+          pMaterialsBody.appendChild(empty);
+        }
+
+        pGrandTotal.textContent = formatMoney(grand);
+      }
+
+      function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+      }
+
+      function createMaterialRow() {
+        materialId += 1;
+        const id = materialId;
+        const row = document.createElement('div');
+        row.className = 'material-row';
+        row.dataset.id = String(id);
+        row.innerHTML =
+          '<input type="text" class="mat-name" placeholder="Material name" aria-label="Material name">' +
+          '<input type="number" class="mat-qty" placeholder="Qty" min="0" step="any" aria-label="Quantity">' +
+          '<input type="number" class="mat-rate" placeholder="Rate" min="0" step="any" aria-label="Rate">' +
+          '<span class="material-total-display">₹0</span>' +
+          '<button type="button" class="btn-remove" title="Remove material" aria-label="Remove material">&times;</button>';
+        row.querySelector('.btn-remove').addEventListener('click', function () {
+          row.remove();
+          updatePreview();
+        });
+        row.querySelectorAll('input').forEach(function (inp) {
+          inp.addEventListener('input', updatePreview);
+        });
+        return row;
+      }
+
+      function addMaterial() {
+        materialsContainer.appendChild(createMaterialRow());
+        updatePreview();
+      }
+
+      function bindFormInputs() {
+        const form = document.getElementById('billForm');
+        form.addEventListener('input', updatePreview);
+        form.addEventListener('change', updatePreview);
+      }
+
+      async function downloadBillImage() {
+        updatePreview();
+
+        const btn = document.getElementById('btnDownloadImage');
+        const origText = btn.textContent;
+        btn.textContent = 'Generating image…';
+        btn.disabled = true;
+
+        try {
+          await document.fonts.ready;
+
+          const canvas = await html2canvas(billPaper, {
+            scale: 3,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            imageTimeout: 0,
+            onclone: function (doc) {
+              const cloned = doc.getElementById('billPaper');
+              if (cloned) {
+                cloned.style.width = '210mm';
+                cloned.style.minHeight = '297mm';
+                cloned.style.boxShadow = 'none';
+              }
+            }
+          });
+
+          const link = document.createElement('a');
+          const customer = document.getElementById('customerName').value.trim() || 'customer';
+          const safeName = customer.replace(/[^\w\-]+/g, '_').slice(0, 30);
+          link.download = 'WinterAir_Bill_' + safeName + '.png';
+          link.href = canvas.toDataURL('image/png', 1.0);
+          link.click();
+
+          alert('Bill image downloaded.\n\nTo share on WhatsApp: open the customer chat, tap Attach → Gallery, and select this image.');
+        } catch (err) {
+          console.error(err);
+          alert('Could not generate image. Please try again or use Print / Save PDF.');
+        } finally {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }
+      }
+
+      function init() {
+        const dateInput = document.getElementById('billDate');
+        if (!dateInput.value) {
+          dateInput.valueAsDate = new Date();
+        }
+
+        bindFormInputs();
+        document.getElementById('btnAddMaterial').addEventListener('click', addMaterial);
+        document.getElementById('btnDownloadImage').addEventListener('click', downloadBillImage);
+        document.getElementById('btnPrint').addEventListener('click', function () {
+          updatePreview();
+          window.print();
+        });
+
+        addMaterial();
+        updatePreview();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
